@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d"><meta name="description" content="AddHub shared client management system">
+<link rel="manifest" href="./manifest.json"><title>AddHub CRM</title>
+<style>
+:root{--navy:#14213d;--blue:#315efb;--bg:#f4f6fa;--line:#e5e9f0;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#182230;font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.secondary{background:#e9eef8;color:#24324a}.danger{background:#fff0f0;color:#b42318}.hidden{display:none!important}.wrap{max-width:1200px;margin:auto;padding:18px}.panel,.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.login{max-width:410px;margin:9vh auto}.brand{font-size:22px;font-weight:800;color:var(--navy)}.brand span{color:var(--blue)}.muted{color:var(--muted)}label{display:block;font-size:12px;font-weight:700;margin:11px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #d7deea;border-radius:8px;background:#fff}textarea{min-height:70px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:15px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:7px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar h2{margin:0 auto 0 0}.toolbar input{max-width:250px}.toolbar select{max-width:160px}.tablewrap{overflow:auto}table{width:100%;min-width:850px;border-collapse:collapse}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:12px}th{color:var(--muted);background:#fafbfd}.pill{display:inline-block;border-radius:20px;padding:4px 8px;background:#edf1f7;font-size:11px;font-weight:700}.hot{background:#ffe7e7;color:#b42318}.warm{background:#fff3d6;color:#946200}.cold{background:#edf1f7;color:#536174}.modal{position:fixed;inset:0;background:#10182899;display:flex;align-items:center;justify-content:center;padding:12px;z-index:4}.modalbox{background:white;border-radius:15px;padding:19px;width:min(760px,100%);max-height:94vh;overflow:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{grid-column:1/-1}.empty{text-align:center;padding:28px;color:var(--muted)}.small{font-size:11px}.error{color:#b42318;margin-top:8px}.success{color:#067647;margin-top:8px}@media(max-width:760px){.wrap{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.stat:last-child{grid-column:1/-1}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start}.toolbar input,.toolbar select{max-width:none;flex:1 1 130px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="wrap"><div class="panel login"><div class="brand">ADDHUB <span>CRM</span></div><p class="muted">Shared Client Acquisition System</p><h2>Team Login</h2>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Your team email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button style="width:100%;margin-top:15px" id="loginBtn">Login</button><p id="loginMsg" class="small"></p><p class="muted small">Team accounts are created by the CRM administrator. Public sign-up is disabled.</p></div></div>
+<div id="app" class="wrap hidden">
+<header class="top"><div><div class="brand">ADDHUB <span>CRM</span></div><div class="muted small">Shared Client Acquisition & Management</div></div><div style="text-align:right"><div id="who" class="small muted"></div><button class="secondary" id="logoutBtn">Logout</button></div></header>
+<div class="stats"><div class="stat"><span>Total Leads</span><strong id="total">0</strong></div><div class="stat"><span>Interested / Negotiation</span><strong id="interested">0</strong></div><div class="stat"><span>Meetings</span><strong id="meetings">0</strong></div><div class="stat"><span>Clients Won</span><strong id="won">0</strong></div><div class="stat"><span>Follow-ups Due</span><strong id="due">0</strong></div></div>
+<div class="panel"><div class="toolbar"><h2>Lead Database</h2><input id="search" placeholder="Search business / phone"><select id="priorityFilter"><option value="">All priorities</option><option>Hot</option><option>Warm</option><option>Cold</option></select><select id="statusFilter"><option value="">All statuses</option><option>New Lead</option><option>Contacted</option><option>Replied</option><option>Interested</option><option>Meeting Scheduled</option><option>Proposal Sent</option><option>Negotiation</option><option>Client Won</option><option>Client Lost</option><option>No Response</option></select><button id="addBtn">+ Add Lead</button></div>
+<div class="tablewrap"><table><thead><tr><th>Business</th><th>Category / Location</th><th>Priority</th><th>Status</th><th>Follow-up</th><th>Assigned</th><th>Updated By</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty hidden">No leads yet. Add your first lead.</div></div></div>
+<div class="panel" style="margin-top:14px"><h3 style="margin-top:0">Recent Team Activity</h3><div id="activity" class="small muted">Loading activity…</div></div>
+</div>
+<div id="modal" class="modal hidden"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="modalTitle">Add Lead</h2><button class="secondary" id="closeBtn">Close</button></div>
+<form id="leadForm"><input id="leadId" type="hidden"><div class="grid" id="fields"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save Lead</button></div><p id="saveMsg" class="small"></p></form></div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, orderBy, serverTimestamp, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+// Replace these values with your Firebase project's Web App config.
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const members=["Najmul Islam","Rubaiyat Saad","Estiak Ahmed"];
+const defs=[
+["businessName","Business Name","text"],["category","Category","text"],["location","District / Location","text"],["facebook","Facebook Page URL","url"],["instagram","Instagram URL","url"],["website","Website URL","url"],["contactPerson","Contact Person","text"],["phone","Phone","tel"],["email","Contact Email","email"],["problem","Marketing Problem","textarea"],["service","Suggested Service","text"],["priority","Priority","select","Hot|Warm|Cold"],["firstContact","First Contact Date","date"],["followUp","Follow-up Date","date"],["status","Status","select","New Lead|Contacted|Replied|Interested|Meeting Scheduled|Proposal Sent|Negotiation|Client Won|Client Lost|No Response"],["assigned","Assigned Member","select",members.join("|")],["remarks","Remarks","textarea"]];
+let currentUser=null,leadCache=[];
+function esc(v=""){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buildForm(){ $("fields").innerHTML=defs.map(([id,label,type,opts])=>`<div class="${type==="textarea"?"wide":""}"><label>${label}</label>${type==="textarea"?`<textarea id="f_${id}"></textarea>`:type==="select"?`<select id="f_${id}">${opts.split("|").map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:`<input id="f_${id}" type="${type}">`}</div>`).join("");}
+function showLogin(msg=""){ $("loginView").classList.remove("hidden");$("app").classList.add("hidden");$("loginMsg").textContent=msg;}
+function showApp(){ $("loginView").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=currentUser.email;}
+function updateStats(){
+ const total=leadCache.length, count=s=>leadCache.filter(x=>x.status===s).length;
+ $("total").textContent=total;$("interested").textContent=count("Interested")+count("Negotiation");$("meetings").textContent=count("Meeting Scheduled");$("won").textContent=count("Client Won");
+ const today=new Date().toISOString().slice(0,10);$("due").textContent=leadCache.filter(x=>x.followUp&&x.followUp<=today&&!["Client Won","Client Lost"].includes(x.status)).length;
+}
+function subscribeData(){
+ onSnapshot(query(collection(db,"leads"),orderBy("updatedAt","desc")),snap=>{
+   leadCache=snap.docs.map(d=>({id:d.id,...d.data()}));render();updateStats();
+ },err=>alert("Lead sync error: "+err.message));
+ onSnapshot(query(collection(db,"activity"),orderBy("createdAt","desc"),limit(8)),snap=>{
+   $("activity").innerHTML=snap.docs.map(d=>{let x=d.data();return `<div style="padding:6px 0;border-bottom:1px solid #eee"><b>${esc(x.member||"Team member")}</b> ${esc(x.action||"updated")} <b>${esc(x.businessName||"a lead")}</b> <span class="muted">${x.createdAt?.toDate?x.createdAt.toDate().toLocaleString():""}</span></div>`}).join("")||"No activity yet.";
+ },err=>{$("activity").textContent="Activity log will appear after the first lead update."});
+}
+function render(){let q=$("search").value.toLowerCase(),p=$("priorityFilter").value,s=$("statusFilter").value;let list=leadCache.filter(x=>(!p||x.priority===p)&&(!s||x.status===s)&&[x.businessName,x.phone,x.category,x.location,x.contactPerson].join(" ").toLowerCase().includes(q));
+ $("rows").innerHTML=list.map(x=>`<tr><td><b>${esc(x.businessName)}</b><br><span class="muted">${esc(x.phone||"")}</span></td><td>${esc(x.category||"—")}<br><span class="muted">${esc(x.location||"")}</span></td><td><span class="pill ${String(x.priority||"").toLowerCase()}">${esc(x.priority||"—")}</span></td><td>${esc(x.status||"—")}</td><td>${esc(x.followUp||"—")}</td><td>${esc(x.assigned||"—")}</td><td>${esc(x.updatedBy||"—")}</td><td><button class="secondary" data-edit="${x.id}">Edit</button> <button class="danger" data-del="${x.id}">Delete</button></td></tr>`).join("");
+ $("empty").classList.toggle("hidden",list.length>0);
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openForm(leadCache.find(x=>x.id===b.dataset.edit)));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeLead(b.dataset.del));
+}
+function openForm(x=null){$("leadForm").reset();$("leadId").value=x?.id||"";defs.forEach(([id])=>{let el=$("f_"+id);if(el)el.value=x?.[id]??(id==="assigned"?(members.find(m=>m.toLowerCase()===currentUser.email.split("@")[0].toLowerCase())||members[1]):id==="priority"?"Warm":id==="status"?"New Lead":"")});$("modalTitle").textContent=x?"Edit Lead":"Add Lead";$("saveMsg").textContent="";$("modal").classList.remove("hidden");}
+function closeForm(){$("modal").classList.add("hidden")}
+async function writeActivity(action,businessName){await addDoc(collection(db,"activity"),{member:currentUser.email,action,businessName,createdAt:serverTimestamp()});}
+async function removeLead(id){if(!confirm("Delete this lead permanently?"))return;let x=leadCache.find(a=>a.id===id);await deleteDoc(doc(db,"leads",id));await writeActivity("deleted",x?.businessName||"lead");}
+$("leadForm").addEventListener("submit",async e=>{e.preventDefault();let id=$("leadId").value,data={};defs.forEach(([key])=>data[key]=$("f_"+key).value.trim());data.updatedBy=currentUser.email;data.updatedAt:serverTimestamp();try{if(id){await updateDoc(doc(db,"leads",id),data);await writeActivity("updated",data.businessName)}else{data.createdBy=currentUser.email;data.createdAt=serverTimestamp();await addDoc(collection(db,"leads"),data);await writeActivity("added",data.businessName)}closeForm()}catch(err){$("saveMsg").textContent=err.message;}});
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent="Login failed: "+e.message}};
+$("logoutBtn").onclick=()=>signOut(auth);$("addBtn").onclick=()=>openForm();$("closeBtn").onclick=closeForm;$("cancelBtn").onclick=closeForm;$("search").oninput=render;$("priorityFilter").onchange=render;$("statusFilter").onchange=render;
+onAuthStateChanged(auth,async u=>{currentUser=u;if(u){showApp();subscribeData()}else showLogin()});
+buildForm();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
